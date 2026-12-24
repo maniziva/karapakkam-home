@@ -18,7 +18,7 @@ with admin_users as (
   where lower(email) in ('manizivamsd@gmail.com', 'rr795079@gmail.com')
 ), home as (
   insert into public.households (name, created_by)
-  select 'Maple House', id
+  select 'Chennai Home', id
   from admin_users
   where lower(email) = 'manizivamsd@gmail.com'
   returning id
@@ -26,8 +26,9 @@ with admin_users as (
 insert into public.members (household_id, user_id, name, role, active)
 select home.id, admin_users.id,
   case lower(admin_users.email)
-    when 'manikandanadaikalam.7@gmail.com' then 'Manikandan'
-    else 'Ramkumar'
+    when 'manizivamsd@gmail.com' then 'Manikandan'
+    when 'rr795079@gmail.com' then 'Ramkumar'
+    else split_part(admin_users.email, '@', 1)
   end,
   'admin',
   true

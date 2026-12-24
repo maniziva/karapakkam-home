@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
   </head>
   <body>
     <main class="login-screen" id="login-screen">
@@ -18,27 +20,36 @@
           <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/><path d="M9 8h6"/></svg></span>
           <span>home<span class="brand-light">mate</span><small>YOUR HOME, IN SYNC</small></span>
         </a>
-        <p class="eyebrow">WELCOME TO MAPLE HOUSE</p>
+        <p class="eyebrow">WELCOME TO CHENNAI HOME</p>
         <h1 id="login-title">Your home, <span>in sync.</span></h1>
         <p class="login-description" id="login-description">Choose your username to continue.</p>
         <div id="username-login">
           <form id="username-login-form">
-            <label class="login-label" for="login-username">Username</label>
-            <select id="login-username" name="username" required></select>
-            <div id="admin-pin-fields" hidden>
-              <label class="login-label pin-label" for="admin-pin">Admin PIN</label>
-              <input id="admin-pin" name="adminPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" disabled>
-              <small class="form-hint" id="admin-pin-hint"></small>
-              <div id="admin-pin-confirm-fields" hidden>
-                <label class="login-label pin-label" for="admin-pin-confirm">Confirm Admin PIN</label>
-                <input id="admin-pin-confirm" name="adminPinConfirm" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" disabled>
-              </div>
+            <label class="login-label" id="login-email-label" for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+            <label class="login-label pin-label" id="login-password-label" for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <div id="device-pin-unlock" hidden>
+              <label class="login-label" for="device-pin">Device PIN</label>
+              <input id="device-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" disabled>
+            </div>
+            <div id="device-pin-setup" hidden>
+              <label class="login-label" for="device-pin-new">Create a 6-digit device PIN</label>
+              <input id="device-pin-new" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" disabled>
+              <label class="login-label pin-label" for="device-pin-confirm">Confirm device PIN</label>
+              <input id="device-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" disabled>
+            </div>
+            <div id="password-confirm-wrap" hidden>
+              <label class="login-label pin-label" for="login-password-confirm">Confirm new password</label>
+              <input id="login-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="6" disabled>
             </div>
             <p class="form-error login-error" id="login-error" role="alert"></p>
-            <button class="button button-primary login-submit" id="username-login-button" type="submit">Continue</button>
+            <button class="button button-primary login-submit" id="username-login-button" type="submit">Sign in</button>
+            <button class="forgot-password-link" id="forgot-password" type="button">Forgot password?</button>
+            <button class="forgot-password-link" id="use-email-login" type="button" hidden>Use email and password instead</button>
           </form>
         </div>
-        <p class="local-notice" id="login-notice"><strong>Local-only access</strong><br>Members use a username; admins also use a PIN stored in this browser. This is only a casual lock—data does not sync across devices.</p>
+        <p class="local-notice" id="login-notice"><strong>Secure household access</strong><br>Sign in with the email and password created for your household account.</p>
       </section>
     </main>
     <div class="app-shell app-hidden" id="app-shell" aria-hidden="true">
@@ -47,25 +58,27 @@
           <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/><path d="M9 8h6"/></svg></span>
           <span>home<span class="brand-light">mate</span><small>YOUR HOME, IN SYNC</small></span>
         </a>
-        <div class="home-switcher"><span class="home-icon">⌂</span><span><strong id="household-name">Maple House</strong><small>2 BHK · <span id="home-member-count">7 members</span></small></span><span class="switch-chevron">⌄</span></div>
+        <div class="home-switcher"><span class="home-icon">⌂</span><span><strong id="household-name">Chennai Home</strong><small>2 BHK · <span id="home-member-count">7 members</span></small></span><span class="switch-chevron">⌄</span></div>
         <p class="nav-label">WORKSPACE</p>
         <nav class="main-nav" aria-label="Main navigation">
           <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◫</span>Overview</button>
           <button class="nav-item" data-page="expenses"><span class="nav-icon">↗</span>Expenses<span class="nav-count" id="expense-nav-count">0</span></button>
           <button class="nav-item" data-page="cleaning"><span class="nav-icon">✳</span>Cleaning schedule</button>
           <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span>Monthly reports</button>
+          <button class="nav-item" data-page="house-details"><span class="nav-icon">⌂</span>Chennai Home details</button>
         </nav>
         <p class="nav-label people-label">YOUR HOUSEHOLD</p>
         <button class="nav-item" data-page="members"><span class="nav-icon">♧</span>Members<span class="nav-count" id="member-nav-count">7</span></button>
         <div class="sidebar-bottom">
           <div class="sidebar-tip"><span class="tip-spark">✦</span><strong>Better together</strong><p>Keep your home running smoothly, one little thing at a time.</p></div>
-          <button class="profile-button" id="switch-account" type="button" aria-label="Switch username"><span class="avatar avatar-green" id="profile-avatar">A</span><span><strong id="profile-name">Admin 1</strong><small id="profile-role">Administrator</small></span><span class="profile-dots">⇄</span></button>
+          <button class="password-change-link" type="button" data-action="change-password">Change password</button>
+          <button class="profile-button" id="switch-account" type="button" aria-label="Sign out"><span class="avatar avatar-green" id="profile-avatar">A</span><span><strong id="profile-name">House member</strong><small id="profile-role">Household member</small></span><span class="profile-dots">⇄</span></button>
         </div>
       </aside>
       <main class="main-content">
         <header class="topbar">
           <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
-          <div class="breadcrumb"><span id="breadcrumb-household">Maple House</span><span>/</span> <strong id="breadcrumb-page">Overview</strong></div>
+          <div class="breadcrumb"><span id="breadcrumb-household">Chennai Home</span><span>/</span> <strong id="breadcrumb-page">Overview</strong></div>
           <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="top-avatar" id="top-avatar" aria-label="Signed in user">A</button></div>
         </header>
         <section class="page active" id="page-dashboard" aria-labelledby="welcome-title">
@@ -79,6 +92,10 @@
             <article class="summary-card"><div class="summary-top"><span class="summary-icon peach">♧</span><span class="summary-period">HOUSEHOLD</span></div><strong class="summary-value" id="active-members">7 <small>members</small></strong><span class="summary-note">Sharing one lovely home</span><div class="summary-decoration decor-peach"></div></article>
             <article class="summary-card"><div class="summary-top"><span class="summary-icon yellow">✳</span><span class="summary-period">UP NEXT</span></div><strong class="summary-value upcoming-value" id="next-cleaning">Set up a schedule</strong><span class="summary-note" id="next-cleaning-note">A little teamwork goes a long way</span><div class="summary-decoration decor-yellow"></div></article>
           </div>
+          <article class="panel settlement-plan-panel" id="settlement-plan-panel" hidden>
+            <div class="panel-heading"><div><h2 id="settlement-plan-title">Who to pay</h2><p id="settlement-plan-description">Suggested payments based on household balances</p></div></div>
+            <div id="balance-payees" class="settlement-suggestions"></div>
+          </article>
           <div class="dashboard-grid">
             <article class="panel recent-panel">
               <div class="panel-heading"><div><h2>Recent activity</h2><p>The latest from your household</p></div><button class="text-link" data-page="expenses">View all <span>→</span></button></div>
@@ -117,6 +134,24 @@
             <article class="summary-card"><div class="summary-top"><span class="summary-icon peach">▤</span><span class="summary-period">EXPENSES LOGGED</span></div><strong class="summary-value" id="report-count">0</strong><span class="summary-note">A complete record, all in one place</span></article>
           </div>
           <div class="report-grid"><article class="panel"><div class="panel-heading"><div><h2>Spending by category</h2><p>Where the household budget went</p></div></div><div id="category-report" class="category-report"></div></article><article class="panel"><div class="panel-heading"><div><h2>Member balances</h2><p>Based on expenses and repayments</p></div></div><div id="balance-report" class="balance-report"></div></article></div>
+        </section>
+        <section class="page" id="page-house-details" aria-labelledby="house-details-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">CHENNAI HOME</p><h1 id="house-details-title">House details</h1><p class="subheading">Address, owner, rental, and electricity information.</p></div>
+          </div>
+          <article class="panel house-details-panel">
+            <div class="panel-heading"><div><h2>Property information</h2><p>Saved details for Chennai Home</p></div></div>
+            <div class="house-details-grid">
+              <div class="house-detail house-detail-wide"><span>Address</span><strong id="house-details-address"></strong><a id="house-details-map-link" class="house-map-link" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div>
+              <div class="house-detail owner-detail"><span>Owner</span><div class="owner-photo-wrap"><img id="house-details-owner-photo" alt="House owner" hidden><span id="house-details-owner-photo-empty" class="owner-photo-empty">K</span><label for="house-details-owner-photo-input" class="owner-photo-upload">Change photo</label><input id="house-details-owner-photo-input" type="file" accept="image/*" hidden></div><strong id="house-details-owner"></strong></div>
+              <div class="house-detail"><span>Owner phone</span><a id="house-details-owner-phone"></a></div>
+              <div class="house-detail"><span>Monthly rent</span><strong id="house-details-rent"></strong></div>
+              <div class="house-detail"><span>Advance</span><strong id="house-details-advance"></strong></div>
+              <div class="house-detail"><span>EB consumer number</span><strong id="house-details-eb-number"></strong></div>
+              <div class="house-detail"><span>EB billing cycle</span><strong id="house-details-eb-billing"></strong></div>
+              <div class="house-detail house-detail-wide"><span>Other bill details</span><strong id="house-details-bills"></strong></div>
+            </div>
+          </article>
         </section>
         <section class="page" id="page-members" aria-labelledby="members-title">
           <div class="page-heading"><div><p class="eyebrow">LIFE IS BETTER SHARED</p><h1 id="members-title">Your household</h1><p class="subheading">Meet the people who make this place home.</p></div><button class="button button-primary admin-only" data-action="new-member"><span class="button-plus">＋</span> Add a member</button></div>
